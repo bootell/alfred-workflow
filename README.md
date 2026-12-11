@@ -90,6 +90,19 @@ IP Lookup returns location (`country regionName city district`), network items (
 - `KEYWORD`: trigger keyword. Default: `yd`
 - `TIMEOUT_SECONDS`: network timeout in seconds. Default: `5`; 同时控制查询与发音请求，仅接受 `0 < TIMEOUT_SECONDS <= 60`，其他值回退为 `5`。
 
+### Terminal Finder
+
+在访达、macOS 自带的 Terminal 和 iTerm 之间打开当前目录。
+
+- `ft` / `fi` 在 Terminal / iTerm 中打开当前访达目录。
+- `tf` / `if` 在访达中打开当前 Terminal / iTerm 会话的目录。
+
+双击 [Terminal Finder 安装包](terminal-finder/terminal-finder.alfredworkflow) 导入 Alfred。在来源应用打开文件夹或终端会话后，输入关键词并回车。首次触发时，按 macOS 提示允许 Alfred 控制来源应用。需要 `/usr/bin/python3` 3.9 或更高版本。
+
+从终端切换到访达时，读取本机前台进程的工作目录。SSH 和 tmux 会话仅能定位到本机终端进程所在目录。
+
+Terminal Finder 参考了上游工作流，彩色图标以上游图标为基础。 [LeEnno/alfred-terminalfinder](https://github.com/LeEnno/alfred-terminalfinder)
+
 ## Installation
 
 1. Download the `.alfredworkflow` file for the workflow you want to use.
@@ -102,6 +115,7 @@ The packaged workflow files are included in this repository:
 - `time-converter/time.alfredworkflow`
 - `ip-lookup/ip-lookup.alfredworkflow`
 - `youdao-dictionary/youdao-dictionary.alfredworkflow`
+- `terminal-finder/terminal-finder.alfredworkflow`
 
 ## Requirements
 
@@ -120,6 +134,7 @@ python3 -m unittest discover -s json-formater/tests
 python3 -m unittest discover -s time-converter/tests
 python3 -m unittest discover -s ip-lookup/tests
 python3 -m unittest discover -s youdao-dictionary/tests
+python3 -m unittest discover -s terminal-finder/tests
 ```
 
 Project layout:
@@ -144,22 +159,9 @@ youdao-dictionary/
   workflow/          Youdao Dictionary source files
   tests/             Youdao Dictionary tests
   youdao-dictionary.alfredworkflow
+
+terminal-finder/
+  workflow/          Terminal Finder source files
+  tests/             Terminal Finder tests
+  terminal-finder.alfredworkflow
 ```
-
-## Privacy And Security
-
-各 Workflow 的网络与数据处理各不相同，以下逐项说明；不要将它们概括为“全部不调用外部服务”。
-
-JSON Formatter can read the current clipboard when triggered without an argument. It writes generated `.json` files under Alfred's workflow cache directory (`$alfred_workflow_cache`) when available. Cache cleanup is left to Alfred and macOS.
-
-Time Converter reads only the query text and Alfred workflow configuration values needed for time-zone conversion.
-
-IP Lookup sends the entered IP address, resolved domain IP address, or current public IP lookup request to the free ip-api.com JSON endpoint. The free endpoint uses HTTP, is rate limited, and is intended for non-commercial use.
-
-Youdao Dictionary 仅支持中文和英文。查询文本会发送到固定 HTTPS `https://dict.youdao.com/jsonapi`，固定参数为 `q`、`doctype=json`、`jsonversion=2`、`client=mobile` 和 `dicts={"count":3,"dicts":[["ec"],["ce"],["web_trans"]]}`；这是未公开的 `jsonapi` 接口，没有稳定性或 SLA 保证，且不是需商务开通的官方 v2/dict 接口。网络适配器可替换，但 Alfred 的显示/动作协议不变。`https://dict.youdao.com/dictvoice` 和 `https://dict.youdao.com/result` 是发音和结果页的外部端点。本工作流不持久化查询历史、释义或音频；音频仅临时播放后删除。网络或响应失败时显示失败条目，发音失败时显示通知；不会自动粘贴、自动朗读、记录历史或写入生词本。运行时仅使用 `/usr/bin/python3` 和 Python 标准库。
-
-Youdao Dictionary 的所有外部地址都是固定 HTTPS `dict.youdao.com`，不接受任意 URL。查询与发音网络客户端都拒绝 HTTP 重定向，避免请求被带往其他主机或降级为 HTTP。`dictvoice` 固定携带 `audio=<查询文本>`：英文美式 `type=2`、英式 `type=1`；中文不显示发音行，也不生成中文发音动作。`result` 使用 URL 编码的 `word=<原查询>` 与 `lang`；Quick Look 与无结果 action 固定使用 `lang=en`，以覆盖英文词典和中英结果页。Hotkey 的 macOS Selection 若返回绝对路径、`file://` 或多文件路径，文件路径会在网络请求前被拒绝。含平假名、片假名、韩文、希腊文等非拉丁且非汉字字母时，不支持的语种会在请求前返回不可操作的错误行，不发送网络请求；纯汉字文本按中文处理。
-
-## License
-
-No license has been declared yet. Until a license is added, all rights are reserved by default.

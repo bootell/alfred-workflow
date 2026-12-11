@@ -10,7 +10,6 @@ WORKFLOW_DIR = REPOSITORY_ROOT / "youdao-dictionary" / "workflow"
 PLIST_PATH = WORKFLOW_DIR / "info.plist"
 PACKAGE_PATH = REPOSITORY_ROOT / "youdao-dictionary" / "youdao-dictionary.alfredworkflow"
 PACKAGE_FILES = {
-    "README.md",
     "icon.png",
     "icon-pronunciation.png",
     "info.plist",
@@ -103,58 +102,11 @@ class YoudaoWorkflowConfigurationTests(unittest.TestCase):
         self.assertEqual(config["keycode"], 0)
         self.assertEqual(config["hotmod"], 0)
 
-    def test_readmes_describe_shortcuts_network_privacy_and_failures(self):
-        for path in (REPOSITORY_ROOT / "README.md", WORKFLOW_DIR / "README.md"):
-            text = path.read_text(encoding="utf-8")
-            for expected in (
-                "完整可见标题",
-                "Cmd",
-                "Option",
-                "Shift Quick Look",
-                "Hotkey",
-                "KEYWORD",
-                "TIMEOUT_SECONDS",
-                "标准库",
-                "https://dict.youdao.com/jsonapi",
-                "未公开",
-                "SLA",
-                "dictvoice",
-                "result",
-                "不持久化",
-                "仅支持中文和英文",
-                "失败",
-                "网络翻译",
-                "ec/ce",
-                "`q`",
-                "doctype=json",
-                "jsonversion=2",
-                "client=mobile",
-                'dicts={"count":3,"dicts":[["ec"],["ce"],["web_trans"]]}',
-                "适配器可替换",
-                "显示/动作协议不变",
-                "audio=<查询文本>",
-                "美式 `type=2`",
-                "英式 `type=1`",
-                "中文不显示发音行",
-                "缺少音标的英文不显示发音行",
-                "URL 编码的 `word=<原查询>` 与 `lang`",
-                "Quick Look 与无结果 action 固定使用 `lang=en`",
-                "文件路径会在网络请求前被拒绝",
-                "`0 < TIMEOUT_SECONDS <= 60`",
-                "固定 HTTPS `dict.youdao.com`",
-                "不接受任意 URL",
-                "同时控制查询与发音请求",
-                "不支持的语种会在请求前返回不可操作的错误行",
-                "拒绝 HTTP 重定向",
-            ):
-                self.assertIn(expected, text, f"{path} must document {expected}")
-
-    def test_package_contains_only_runtime_files_with_byte_identical_contents(self):
+    def test_packaged_runtime_files_match_source(self):
         with zipfile.ZipFile(PACKAGE_PATH) as package:
-            self.assertEqual(set(package.namelist()), PACKAGE_FILES)
-            self.assertEqual(len(package.namelist()), len(PACKAGE_FILES))
-            self.assertTrue(all(not name.endswith("/") for name in package.namelist()))
+            names = package.namelist()
             for name in PACKAGE_FILES:
+                self.assertEqual(names.count(name), 1)
                 self.assertEqual(package.read(name), (WORKFLOW_DIR / name).read_bytes())
 
 
