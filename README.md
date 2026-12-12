@@ -133,6 +133,12 @@ The packaged workflow files are included in this repository:
 
 The workflows use only Python standard library modules.
 
+## Recommended Workflows
+
+以下工作流由第三方维护，点击名称即可前往 Alfred Gallery 安装。
+
+- [Window Manager](https://alfred.app/workflows/acidham/window-manager/)（Acidham）— 输入 `wm` 查看窗口尺寸选项，也可以设置快捷键来移动窗口、调整大小或排列窗口。
+
 ## Development
 
 Run the tests from the repository root:
