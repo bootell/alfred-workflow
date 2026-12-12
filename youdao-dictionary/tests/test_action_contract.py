@@ -2,6 +2,7 @@ import importlib.util
 import json
 import pathlib
 import unittest
+from unittest import mock
 
 
 WORKFLOW_DIR = pathlib.Path(__file__).resolve().parents[1] / "workflow"
@@ -26,7 +27,6 @@ class YoudaoActionContractTests(unittest.TestCase):
             config,
             fetcher=lambda _query, _config: {
                 "simple": {"word": [{
-                    "return-phrase": "hello",
                     "ukphone": "həˈləʊ",
                     "usphone": "həˈloʊ",
                 }]},
@@ -37,7 +37,7 @@ class YoudaoActionContractTests(unittest.TestCase):
             "你好",
             config,
             fetcher=lambda _query, _config: {
-                "ce": {"word": [{"return-phrase": "你好", "trs": ["hello"]}]}
+                "ce": {"word": [{"trs": ["hello"]}]}
             },
         )
         no_result_items = youdao_lookup.build_items(
@@ -45,6 +45,15 @@ class YoudaoActionContractTests(unittest.TestCase):
             config,
             fetcher=lambda _query, _config: {},
         )
+        translate = mock.Mock(return_value="你好吗？\n最近如何？")
+        official_config = youdao_lookup.Config(app_key="key", app_secret="secret")
+        translation_items = youdao_lookup.build_items(
+            "How are you?",
+            official_config,
+            fetcher=lambda _query, _config: {},
+            translation_fetcher=translate,
+        )
+        translate.assert_called_once_with("How are you?", official_config)
 
         raw_arguments = [
             english_items[0]["arg"],
@@ -53,14 +62,16 @@ class YoudaoActionContractTests(unittest.TestCase):
             english_items[0]["mods"]["alt"]["arg"],
             chinese_items[0]["arg"],
             no_result_items[0]["arg"],
+            translation_items[0]["arg"],
         ]
         parsed_actions = [youdao_action.parse_action(raw) for raw in raw_arguments]
 
         self.assertEqual(
             [action["action"] for action in parsed_actions],
-            ["copy", "copy", "pronounce", "pronounce", "copy", "open"],
+            ["copy", "copy", "pronounce", "pronounce", "copy", "open", "copy"],
         )
         self.assertEqual(parsed_actions, [json.loads(raw) for raw in raw_arguments])
+        self.assertEqual(parsed_actions[-1], {"action": "copy", "text": "你好吗？\n最近如何？"})
 
 
 if __name__ == "__main__":

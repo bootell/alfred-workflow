@@ -25,7 +25,7 @@
 	<key>createdby</key>
 	<string>bootell</string>
 	<key>description</key>
-	<string>Look up Chinese and English words with Youdao Dictionary.</string>
+	<string>Look up words and translate Chinese or English sentences with Youdao.</string>
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
@@ -52,9 +52,9 @@
 				<key>queuedelaycustom</key>
 				<integer>3</integer>
 				<key>queuedelayimmediatelyinitially</key>
-				<true/>
+				<false/>
 				<key>queuedelaymode</key>
-				<integer>0</integer>
+				<integer>1</integer>
 				<key>queuemode</key>
 				<integer>1</integer>
 				<key>runningsubtext</key>
@@ -68,7 +68,7 @@
 				<key>skipuniversalaction</key>
 				<true/>
 				<key>subtext</key>
-				<string>Look up Chinese and English with Youdao</string>
+				<string>Look up words or translate Chinese and English sentences</string>
 				<key>title</key>
 				<string>Youdao Dictionary</string>
 				<key>type</key>
@@ -143,7 +143,7 @@
 
 Keyword: `yd`
 
-Look up Chinese and English words with Youdao Dictionary. English results with phonetics show a pronunciation row: press Cmd / Option for UK / US audio. Chinese and English results without phonetics omit that row. Press Return to copy a result title and Shift for Quick Look.</string>
+Look up Chinese and English words, or optionally translate sentences through Youdao's official v3 Text Translation API when both YOUDAO_APP_KEY and YOUDAO_APP_SECRET are configured. Without both credentials, the workflow keeps using legacy dictionary and web translation results, then shows the original no-result item when neither has a result. Dictionary definitions remain first; direct translation is used only when there is no definition. An empty successful official translation falls back to web translation; official request, service, or response failures are shown as non-actionable diagnostics. English results with phonetics show a pronunciation row: press Cmd / Option for UK / US audio. Press Return to copy a result title and Shift for Quick Look.</string>
 	<key>uidata</key>
 	<dict>
 		<key>0C10D890-10F3-4E43-888C-147EABE20E9A</key>
@@ -204,7 +204,7 @@ Look up Chinese and English words with Youdao Dictionary. English results with p
 				<true/>
 			</dict>
 			<key>description</key>
-			<string>Timeout for lookup and pronunciation requests, greater than 0 and at most 60 seconds.</string>
+			<string>Timeout for dictionary lookup, translation, and pronunciation requests, greater than 0 and at most 60 seconds.</string>
 			<key>label</key>
 			<string>Timeout Seconds</string>
 			<key>type</key>
@@ -212,11 +212,53 @@ Look up Chinese and English words with Youdao Dictionary. English results with p
 			<key>variable</key>
 			<string>TIMEOUT_SECONDS</string>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string></string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>App Key for the Youdao Smart Cloud Text Translation API.</string>
+			<key>label</key>
+			<string>Youdao App Key</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>YOUDAO_APP_KEY</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string></string>
+				<key>placeholder</key>
+				<string></string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>App Secret for the Youdao Smart Cloud Text Translation API.</string>
+			<key>label</key>
+			<string>Youdao App Secret</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>YOUDAO_APP_SECRET</string>
+		</dict>
 	</array>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.1.0</string>
 	<key>webaddress</key>
 	<string></string>
 </dict>
