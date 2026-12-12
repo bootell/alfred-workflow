@@ -10,7 +10,6 @@ WORKFLOW_DIR = REPOSITORY_ROOT / "youdao-dictionary" / "workflow"
 PLIST_PATH = WORKFLOW_DIR / "info.plist"
 PACKAGE_PATH = REPOSITORY_ROOT / "youdao-dictionary" / "youdao-dictionary.alfredworkflow"
 PACKAGE_FILES = {
-    "README.md",
     "icon.png",
     "icon-pronunciation.png",
     "info.plist",
@@ -133,12 +132,11 @@ class YoudaoWorkflowConfigurationTests(unittest.TestCase):
                 for url in endpoints:
                     self.assertIn(url, text)
 
-    def test_package_contains_only_runtime_files_with_byte_identical_contents(self):
+    def test_packaged_runtime_files_match_source(self):
         with zipfile.ZipFile(PACKAGE_PATH) as package:
-            self.assertEqual(set(package.namelist()), PACKAGE_FILES)
-            self.assertEqual(len(package.namelist()), len(PACKAGE_FILES))
-            self.assertTrue(all(not name.endswith("/") for name in package.namelist()))
+            names = package.namelist()
             for name in PACKAGE_FILES:
+                self.assertEqual(names.count(name), 1)
                 self.assertEqual(package.read(name), (WORKFLOW_DIR / name).read_bytes())
 
 

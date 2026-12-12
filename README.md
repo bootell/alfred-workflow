@@ -96,6 +96,21 @@ IP Lookup returns location (`country regionName city district`), network items (
 
 Alfred 按其官方工作流配置模式把 App Key 和 App Secret 作为普通文本框呈现；两个字段均为可选，会自动去除首尾空白，但不提供密码掩码。修改值保存在本机 Alfred 工作流偏好的 `prefs.plist` 中，不会写入仓库或导出的 `.alfredworkflow` 包；这里不声称它们由 Keychain 保存或加密。请勿提交含真实凭据的诊断输出或文件。
 
+有效查询会发送至未公开的词典接口 `https://dict.youdao.com/jsonapi`，该接口没有稳定性保证。启用官方翻译后，未命中词典的查询还会发送至 `https://openapi.youdao.com/api`，可能产生费用。App Secret 仅用于本地签名。播放发音使用 `https://dict.youdao.com/dictvoice`，预览或打开结果页使用 `https://dict.youdao.com/result`。详见 [Youdao 网络与隐私说明](youdao-dictionary/workflow/README.md)。
+
+### Terminal Finder
+
+在访达、macOS 自带的 Terminal 和 iTerm 之间打开当前目录。
+
+- `ft` / `fi` 在 Terminal / iTerm 中打开当前访达目录。
+- `tf` / `if` 在访达中打开当前 Terminal / iTerm 会话的目录。
+
+双击 [Terminal Finder 安装包](terminal-finder/terminal-finder.alfredworkflow) 导入 Alfred。在来源应用打开文件夹或终端会话后，输入关键词并回车。首次触发时，按 macOS 提示允许 Alfred 控制来源应用。需要 `/usr/bin/python3` 3.9 或更高版本。
+
+从终端切换到访达时，读取本机前台进程的工作目录。SSH 和 tmux 会话仅能定位到本机终端进程所在目录。
+
+Terminal Finder 参考了上游工作流，彩色图标以上游图标为基础。 [LeEnno/alfred-terminalfinder](https://github.com/LeEnno/alfred-terminalfinder)
+
 ## Installation
 
 1. Download the `.alfredworkflow` file for the workflow you want to use.
@@ -108,6 +123,7 @@ The packaged workflow files are included in this repository:
 - `time-converter/time.alfredworkflow`
 - `ip-lookup/ip-lookup.alfredworkflow`
 - `youdao-dictionary/youdao-dictionary.alfredworkflow`
+- `terminal-finder/terminal-finder.alfredworkflow`
 
 ## Requirements
 
@@ -126,6 +142,7 @@ python3 -m unittest discover -s json-formater/tests
 python3 -m unittest discover -s time-converter/tests
 python3 -m unittest discover -s ip-lookup/tests
 python3 -m unittest discover -s youdao-dictionary/tests
+python3 -m unittest discover -s terminal-finder/tests
 ```
 
 Project layout:
@@ -150,28 +167,9 @@ youdao-dictionary/
   workflow/          Youdao Dictionary source files
   tests/             Youdao Dictionary tests
   youdao-dictionary.alfredworkflow
+
+terminal-finder/
+  workflow/          Terminal Finder source files
+  tests/             Terminal Finder tests
+  terminal-finder.alfredworkflow
 ```
-
-## Privacy And Security
-
-各 Workflow 的网络与数据处理各不相同，以下逐项说明；不要将它们概括为“全部不调用外部服务”。
-
-JSON Formatter can read the current clipboard when triggered without an argument. It writes generated `.json` files under Alfred's workflow cache directory (`$alfred_workflow_cache`) when available. Cache cleanup is left to Alfred and macOS.
-
-Time Converter reads only the query text and Alfred workflow configuration values needed for time-zone conversion.
-
-IP Lookup sends the entered IP address, resolved domain IP address, or current public IP lookup request to the free ip-api.com JSON endpoint. The free endpoint uses HTTP, is rate limited, and is intended for non-commercial use.
-
-Youdao Dictionary 仅支持中文和英文。有效查询先发送到固定 HTTPS `https://dict.youdao.com/jsonapi`，固定参数为 `q`、`doctype=json`、`jsonversion=2`、`client=mobile` 和 `dicts={"count":3,"dicts":[["ec"],["ce"],["web_trans"]]}`。这是未公开接口，没有稳定性或 SLA 保证；工作流用它查询词典，并在官方凭据未完整配置或官方翻译成功但无非空译文时提供 `web_trans` 网络翻译。网络适配器可替换，但 Alfred 的显示/动作协议不变。
-
-当前语言的 `ec/ce` 没有词典释义，且 App Key 与 App Secret 均已配置时，查询才通过 `POST` 发送到官方 `https://openapi.youdao.com/api`。未配置或只配置一项凭据时不会发送官方请求，而是沿用 `web_trans`，没有网络释义则显示“未找到”。官方 v3 表单字段为 `q`、`from`、`to`、`appKey`、`salt`、`sign`、`signType=v3` 和 `curtime`；签名是 `SHA-256(appKey + input + salt + curtime + appSecret)`，长文本的 `input` 按官方 v3 规则截断后计入长度。App Secret 本身不会发送给 API，也不会放入 URL、日志或 Alfred result；请求只发送 App Key 和由 Secret 计算出的签名。官方接口受账户额度、计费和服务条款约束。官方请求实际发出后，如发生请求、服务或响应失败，Alfred 显示不可操作的诊断行。
-
-固定 HTTPS `dict.youdao.com` 和 `openapi.youdao.com` 是唯二的请求主机，不接受任意 URL。查询、翻译与发音网络客户端都拒绝 HTTP 重定向，避免请求被带往其他主机或降级为 HTTP。`https://dict.youdao.com/dictvoice` 固定携带 `audio=<查询文本>`：英文美式 `type=2`、英式 `type=1`；中文不显示发音行，也不生成中文发音动作。`https://dict.youdao.com/result` 使用 URL 编码的 `word=<原查询>` 与 `lang`；Quick Look 与无结果 action 固定使用 `lang=en`，以覆盖英文词典和中英结果页。Hotkey 的 macOS Selection 若返回绝对路径、`file://` 或多文件路径，文件路径会在网络请求前被拒绝。含平假名、片假名、韩文、希腊文等非拉丁且非汉字字母时，不支持的语种会在请求前返回不可操作的错误行，不发送网络请求；纯汉字文本按中文处理。
-
-本工作流不持久化查询历史、释义、译文或音频；音频仅临时播放后删除。网络、响应或发音失败时显示失败条目或通知；不会自动粘贴、自动朗读、记录历史或写入生词本。运行时仅使用 `/usr/bin/python3` 和 Python 标准库。`TIMEOUT_SECONDS` 同时控制查询、翻译与发音请求。
-
-签名与请求遵循[有道智云文本翻译 API 文档](https://ai.youdao.com/DOCSIRMA/html/trans/api/wbfy/index.html)。词典与直接译文的分层参考了 [CowAgent](https://github.com/zhayujie/CowAgent/blob/master/translate/youdao/youdao_translate.py)、[zotero-pdf-translate](https://github.com/windingwind/zotero-pdf-translate/blob/main/src/modules/services/youdaozhiyun.ts) 和 [YoudaoTranslator](https://github.com/wensonsmith/YoudaoTranslator/blob/master/src/adapters/youdao.ts) 的结构；本工作流按当前官方 v3 协议独立实现，没有复制旧版签名协议，也没有引入第三方依赖。
-
-## License
-
-No license has been declared yet. Until a license is added, all rights are reserved by default.
