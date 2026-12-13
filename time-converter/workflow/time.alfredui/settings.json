@@ -1,0 +1,229 @@
+{
+  "type": "view",
+  "layout": "stack",
+  "components": [
+    {
+      "type": "button",
+      "text": "",
+      "events": [{"triggers": "actioned", "action": {"type": "json", "src": {"remove": {"ids": "preferences"}}}}],
+      "bordered": false,
+      "accessibility": {"label": "收起时间转换设置"}
+    },
+    {
+      "type": "view",
+      "layout": "inline",
+      "components": [
+        {
+          "type": "view",
+          "layout": "border",
+          "components": [
+            {
+              "type": "label",
+              "text": "时间转换设置",
+              "font": {"size": 16, "weight": "bold"},
+              "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal"},
+              "id": "settingsTitle"
+            },
+            {
+              "type": "button",
+              "text": "",
+              "events": [{"triggers": "actioned", "action": {"type": "json", "src": {"remove": {"ids": "preferences"}}}}],
+              "tooltip": "关闭",
+              "image": {"type": "symbol", "src": "xmark.circle.fill"},
+              "bordered": false,
+              "constraints": {"region": "right", "size": {"width": 26}}
+            }
+          ],
+          "constraints": {"size": {"height": 26}}
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 10,
+          "constraints": {"size": {"height": 28}},
+          "components": [
+            {
+              "type": "label",
+              "text": "默认时区",
+              "font": {"size": 13},
+              "constraints": {"region": "left", "position": "centre", "stretch": "horizontal", "size": {"width": 68}}
+            },
+            {
+              "type": "view",
+              "layout": "stack",
+              "background": "#88888826",
+              "cornerradius": 6,
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "components": [
+                    {
+                      "type": "label",
+                      "id": "defaultZone",
+                      "text": "",
+                      "font": {"size": 13},
+                      "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal", "insets": {"left": 12}}
+                    },
+                    {
+                      "type": "imageview",
+                      "image": {"type": "symbol", "src": "magnifyingglass"},
+                      "opacity": 0.75,
+                      "constraints": {"region": "right", "position": "centre", "size": {"width": 14, "height": 14}, "insets": {"right": 10}}
+                    }
+                  ],
+                  "spacing": 6
+                },
+                {
+                  "type": "button",
+                  "text": "",
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {"type": "script", "src": "panel.py", "args": ["zones", "default", "default"]}
+                    }
+                  ],
+                  "id": "searchDefaultZone",
+                  "font": {"size": 12},
+                  "tooltip": "搜索默认时区",
+                  "bordered": false,
+                  "accessibility": {"label": "搜索默认时区"}
+                }
+              ],
+              "constraints": {"region": "centre"}
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 10,
+          "constraints": {"size": {"height": 28}},
+          "components": [
+            {
+              "type": "label",
+              "text": "时间格式",
+              "font": {"size": 13},
+              "constraints": {"region": "left", "position": "centre", "stretch": "horizontal", "size": {"width": 68}}
+            },
+            {
+              "type": "view",
+              "layout": "stack",
+              "components": [
+                {
+                  "type": "picker",
+                  "id": "preset",
+                  "events": [
+                    {
+                      "triggers": "changed",
+                      "action": {
+                        "type": "script",
+                        "src": "panel.py",
+                        "args": [
+                          "preset",
+                          "{value:preset.selected.value}",
+                          "{value:custom.text}",
+                          "{value:stamp.text}",
+                          "{value:date.text}",
+                          "{var:targetZone}",
+                          "{var:sourceZone}"
+                        ]
+                      }
+                    }
+                  ],
+                  "font": {"size": 13}
+                },
+                {
+                  "type": "textfield",
+                  "id": "custom",
+                  "font": {"size": 13, "monospaced": true},
+                  "events": [
+                    {
+                      "triggers": "changed",
+                      "action": {
+                        "type": "script",
+                        "src": "panel.py",
+                        "args": [
+                          "custom",
+                          "custom",
+                          "{value:custom.text}",
+                          "{value:stamp.text}",
+                          "{value:date.text}",
+                          "{var:targetZone}",
+                          "{var:sourceZone}"
+                        ]
+                      }
+                    }
+                  ],
+                  "constraints": {"insets": {"left": 64, "right": 32, "top": 2, "bottom": 2}},
+                  "textinsets": {"horizontal": 8, "vertical": 4},
+                  "placeholder": "输入格式符",
+                  "hidden": true
+                }
+              ],
+              "constraints": {"region": "centre"}
+            }
+          ]
+        },
+        {
+          "type": "view",
+          "layout": "border",
+          "spacing": 10,
+          "constraints": {"size": {"height": 28}},
+          "components": [
+            {
+              "type": "label",
+              "text": "格式预览",
+              "font": {"size": 13},
+              "constraints": {"region": "left", "position": "centre", "stretch": "horizontal", "size": {"width": 68}}
+            },
+            {
+              "type": "label",
+              "text": "",
+              "id": "preview",
+              "font": {"size": 13, "monospaced": true},
+              "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal", "insets": {"left": 12}}
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "text": "恢复默认值",
+          "events": [
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "panel.py",
+                "args": [
+                  "reset",
+                  "reset",
+                  "unused",
+                  "{value:stamp.text}",
+                  "{value:date.text}",
+                  "{var:targetZone}",
+                  "{var:sourceZone}"
+                ]
+              }
+            }
+          ],
+          "constraints": {"position": "right", "size": {"height": 26}},
+          "tooltip": "使用 Mac 当前时区和标准日期格式"
+        }
+      ],
+      "direction": "vertical",
+      "spacing": 10,
+      "padding": 16,
+      "background": "windowBackgroundColor",
+      "cornerradius": 14,
+      "border": {"width": 1, "colour": "#88888860"},
+      "constraints": {"position": "centre", "size": {"width": 470, "height": 208}},
+      "vetomovablebybackground": true,
+      "events": [{"triggers": "mousedown", "action": {"type": "json", "src": {}}}]
+    }
+  ],
+  "id": "preferences",
+  "background": "#00000038",
+  "shortcuts": [{"shortcut": "⎋", "action": {"type": "json", "src": {"remove": {"ids": "preferences"}}}}],
+  "focusable": true
+}

@@ -1,24 +1,36 @@
-# Time Converter
+# 时间转换 · Time Converter
 
-Keyword: `time`
+需要 Alfred 6、Powerpack 和带有 zoneinfo 的 /usr/bin/python3（3.9 或更高版本）。转换在本机完成，不需要联网。
 
-Use this Alfred workflow to convert Unix timestamps and time strings across configurable time zones.
-Time-zone result subtitles include a country flag, the time zone name, and its UTC offset, for example `🇨🇳 Asia/Shanghai (UTC+08:00)`. Flags come from the system time-zone country table (`zone.tab`); unmapped zones use `🌐`.
+## 快速使用
 
-## Usage
+- 输入 `time`，按一次 ↩ 打开独立窗口。切换应用后，窗口和输入会保留。按 ⌘W 或点关闭按钮关闭窗口。
+- 输入 `time 1700000000987` 或 `time 2023-11-14T22:13:20Z` 直接预览。按 ↩ 带入原始输入，按 ⌘↩ 直接复制选中的结果。
+- 顶部两行的复制按钮可直接复制当时显示的时间戳或时间。「使用」会将当前值填入对应输入框，之后只有顶部时钟继续刷新。
+- 输入时自动转换。点击右侧复制按钮或在输入框中按 ↩ 复制结果，按钮会短暂显示对勾。Tab 切换控件。
+- 点击任一时区按钮，用 IANA 名称、英文城市名或 UTC 偏移搜索，例如 `Asia/Tokyo`、`New York`、`+8` 或 `+05:30`。鼠标移入时高亮候选时区，点击或按 ↩ 确认。也可以用 ↑ ↓ 移动高亮。主窗口中的选择仅影响对应的转换行。
+- 时区列表显示当前 UTC 偏移。转换成功后，行内时区按钮显示对应日期的实际偏移，自动计入夏令时。自带偏移的时间按原文解析。
+- 打开「设置」或按 ⌘, 可修改默认时区和格式。有效的更改自动保存，点窗口内浮层外部或 × 关闭。首次使用时记住 Mac 时区，之后使用记住的值。「恢复默认值」重新读取当前 Mac 时区并恢复 `YYYY-MM-DD HH:mm:ss`，设置保持打开。
 
-- `time`: show the current Unix timestamp in seconds, then the current time for each output time zone.
-- `time 1700000000`: convert a seconds timestamp to each output time zone.
-- `time 1700000000000`: convert a milliseconds timestamp to each output time zone.
-- `time 2023-11-15 06:13:20`: parse the time in `INPUT_TZ`, show the seconds timestamp first, then each output time zone.
+## 输入示例
 
-Press Return on an item to copy that item's title.
+| 输入 | 解析方式 |
+| --- | --- |
+| `1700000000`、`1700000000987` | 自动识别秒、毫秒，按整秒输出 |
+| `2023-11-14T22:13:20.123Z` | UTC，可带小数秒 |
+| `2023-11-15T06:13:20+08:00` | 使用给定偏移 |
+| `2023-11-15 06:13:20` | 使用输入时区，也支持斜杠、点号和省略秒 |
+| `2023年11月15日 06时13分20秒` | 中文日期和时间 |
+| `20231115061320`、`20231115` | 紧凑日期，省略时间时按当地零点计算 |
+| `Tue, 14 Nov 2023 22:13:20 GMT` | HTTP 日期 |
+| `14/Nov/2023:22:13:20 +0000` | 访问日志 |
 
-## Configuration
+搜索框将无符号的 8 位、14 位整数优先作为日期解析。若要转换同样位数的 Unix 值，直接粘贴到面板的时间戳输入框。时间戳绝对值达到 100000000000 时按毫秒处理。遇到月日顺序不明的日期，请将年份放在开头。夏令时回拨造成时间重复时，请提供 UTC 偏移。
 
-- `KEYWORD`: Alfred keyword. Default: `time`
-- `INPUT_TZ`: time zone used to parse time strings. Default: `Asia/Shanghai`
-- `OUTPUT_TZS`: comma-separated output time zones. Default: `Asia/Shanghai`
-- `TIME_FORMAT`: display format. Default: `YYYY-MM-DD HH:mm:ss`
+## 工作流配置
 
-`TIME_FORMAT` also accepts Python `strftime` formats such as `%Y-%m-%d %H:%M:%S`.
+- `KEYWORD` 默认为 `time`。
+- `OUTPUT_TZS` 可用逗号分隔其他要在搜索预览中显示的 IANA 时区。默认只显示面板记住的时区。
+- `TIME_FORMAT` 用于首次初始化，默认为 `YYYY-MM-DD HH:mm:ss`。ISO 8601 的符号为 `YYYY-MM-DDTHH:mm:ssZ`。MM 表示月，mm 表示分钟，Z 输出 Z 或带冒号的偏移，ZZ 输出紧凑偏移。支持自定义格式和 Python strftime 配置。
+
+面板设置保存在 Alfred 工作流数据目录的 `time-settings.json`。默认时区同时用于顶部时钟、未指定时区的输入、时间戳转换的默认目标和搜索预览。设置文件不记录查询历史。

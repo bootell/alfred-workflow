@@ -26,27 +26,19 @@ Running `json` without an argument reads the current clipboard.
 
 ### Time Converter
 
-Convert Unix timestamps and time strings across configurable time zones.
+Alfred 6 原生时间转换面板，支持实时时钟、时区切换、秒和毫秒时间戳自动识别、ISO 8601 和日志日期。结果统一精确到秒。
 
-- Keyword: `time`
-- Package: `time-converter/time.alfredworkflow`
-- Source: `time-converter/workflow/`
-
-Examples:
+- [安装包](time-converter/time.alfredworkflow) · [使用说明及配置](time-converter/workflow/README.md)
+- 输入 `time` 后按一次 ↩ 打开独立窗口，切换应用后保留输入。带参数时先预览，按 ↩ 带入窗口或按 ⌘↩ 复制结果。
+- 首次使用时记住 Mac 时区，之后在「设置」中修改会自动保存。可按 IANA 名称、英文城市名或 UTC 偏移搜索时区。
 
 ```text
 time
-time 1700000000
-time 1700000000000
+time 1700000000987
+time 2023-11-14T22:13:20Z
 time 2023-11-15 06:13:20
+time 20231115061320
 ```
-
-The workflow supports these Alfred user configuration values:
-
-- `KEYWORD`: trigger keyword. Default: `time`
-- `INPUT_TZ`: time zone used to parse time strings. Default: `Asia/Shanghai`
-- `OUTPUT_TZS`: comma-separated output time zones. Default: `Asia/Shanghai`
-- `TIME_FORMAT`: display format. Default: `YYYY-MM-DD HH:mm:ss`
 
 ### IP Lookup
 

@@ -2,6 +2,7 @@ import importlib.util
 import json
 import pathlib
 import plistlib
+import sys
 import tempfile
 import unittest
 from datetime import datetime
@@ -10,6 +11,10 @@ from zoneinfo import ZoneInfo
 
 SCRIPT_PATH = pathlib.Path(__file__).resolve().parents[1] / "workflow" / "time_filter.py"
 PLIST_PATH = pathlib.Path(__file__).resolve().parents[1] / "workflow" / "info.plist"
+
+
+sys.path.insert(0, str(SCRIPT_PATH.parent))
+from time_core import Config, system_zone
 
 
 def load_module():
@@ -29,7 +34,7 @@ class TimeFilterTests(unittest.TestCase):
         }
         workflow_variables = set(plist.get("variables", {}))
 
-        self.assertTrue({"KEYWORD", "INPUT_TZ", "OUTPUT_TZS", "TIME_FORMAT"} <= configured_variables)
+        self.assertTrue({"KEYWORD", "OUTPUT_TZS", "TIME_FORMAT"} <= configured_variables)
         self.assertFalse(configured_variables & workflow_variables)
 
     def test_config_uses_defaults_and_splits_output_time_zones(self):
@@ -37,8 +42,8 @@ class TimeFilterTests(unittest.TestCase):
 
         config = time_filter.load_config({})
 
-        self.assertEqual(config.input_tz, "Asia/Shanghai")
-        self.assertEqual(config.output_tzs, ["Asia/Shanghai"])
+        self.assertEqual(config.input_tz, system_zone())
+        self.assertEqual(config.output_tzs, [system_zone()])
         self.assertEqual(config.time_format, "YYYY-MM-DD HH:mm:ss")
 
         config = time_filter.load_config(
@@ -58,7 +63,7 @@ class TimeFilterTests(unittest.TestCase):
 
     def test_no_input_returns_current_seconds_timestamp_then_each_output_timezone(self):
         time_filter = load_module()
-        config = time_filter.Config(
+        config = Config(
             input_tz="Asia/Shanghai",
             output_tzs=["Asia/Shanghai", "UTC"],
             time_format="YYYY-MM-DD HH:mm:ss",
@@ -76,7 +81,7 @@ class TimeFilterTests(unittest.TestCase):
 
     def test_seconds_timestamp_input_returns_one_item_per_output_timezone(self):
         time_filter = load_module()
-        config = time_filter.Config(
+        config = Config(
             input_tz="Asia/Shanghai",
             output_tzs=["Asia/Shanghai", "America/Los_Angeles"],
             time_format="YYYY-MM-DD HH:mm:ss",
@@ -96,7 +101,7 @@ class TimeFilterTests(unittest.TestCase):
 
     def test_milliseconds_timestamp_input_is_detected_and_converted(self):
         time_filter = load_module()
-        config = time_filter.Config(
+        config = Config(
             input_tz="Asia/Shanghai",
             output_tzs=["Asia/Shanghai", "UTC"],
             time_format="YYYY-MM-DD HH:mm:ss",
@@ -112,7 +117,7 @@ class TimeFilterTests(unittest.TestCase):
 
     def test_time_input_returns_timestamp_first_then_each_output_timezone(self):
         time_filter = load_module()
-        config = time_filter.Config(
+        config = Config(
             input_tz="Asia/Shanghai",
             output_tzs=["Asia/Shanghai", "UTC"],
             time_format="YYYY-MM-DD HH:mm:ss",
@@ -121,13 +126,13 @@ class TimeFilterTests(unittest.TestCase):
         items = time_filter.build_items("2023-11-15 06:13:20", config)
 
         self.assertEqual([item["title"] for item in items], ["1700000000", "2023-11-15 06:13:20", "2023-11-14 22:13:20"])
-        self.assertEqual(items[0]["subtitle"], "Unix timestamp (seconds)")
+        self.assertEqual(items[0]["subtitle"], "日期时间 · Asia/Shanghai")
         self.assertEqual(items[1]["subtitle"], "🇨🇳 Asia/Shanghai (UTC+08:00)")
         self.assertEqual(items[2]["subtitle"], "🌐 UTC (UTC+00:00)")
 
     def test_time_input_accepts_configured_display_format_tokens(self):
         time_filter = load_module()
-        config = time_filter.Config(
+        config = Config(
             input_tz="Asia/Shanghai",
             output_tzs=["Asia/Shanghai"],
             time_format="YYYY/MM/DD HH:mm",
@@ -139,7 +144,7 @@ class TimeFilterTests(unittest.TestCase):
 
     def test_invalid_input_returns_single_invalid_item(self):
         time_filter = load_module()
-        config = time_filter.Config(
+        config = Config(
             input_tz="Asia/Shanghai",
             output_tzs=["Asia/Shanghai"],
             time_format="YYYY-MM-DD HH:mm:ss",
@@ -149,7 +154,7 @@ class TimeFilterTests(unittest.TestCase):
 
         self.assertEqual(len(items), 1)
         self.assertFalse(items[0]["valid"])
-        self.assertIn("Unable to parse", items[0]["title"])
+        self.assertIn("未识别时间格式", items[0]["subtitle"])
 
     def test_main_prints_alfred_json(self):
         time_filter = load_module()
@@ -165,7 +170,7 @@ class TimeFilterTests(unittest.TestCase):
 
         payload = json.loads(output)
         self.assertEqual(payload["items"][0]["title"], "2023-11-14 22:13:20")
-        self.assertEqual(payload["items"][0]["subtitle"], "🌐 UTC (UTC+00:00)")
+        self.assertEqual(payload["items"][0]["subtitle"], "🌐 UTC (UTC+00:00)   ↵ 打开窗口   ⌘↵ 复制")
 
     def test_unknown_timezone_flag_falls_back_to_globe(self):
         time_filter = load_module()

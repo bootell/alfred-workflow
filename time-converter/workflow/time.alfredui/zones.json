@@ -1,0 +1,144 @@
+{
+  "type": "view",
+  "layout": "stack",
+  "components": [
+    {
+      "type": "button",
+      "text": "",
+      "events": [{"triggers": "actioned", "action": {"type": "json", "src": {"remove": {"ids": "zoneLayer"}}}}],
+      "bordered": false,
+      "accessibility": {"label": "收起选择时区"}
+    },
+    {
+      "type": "view",
+      "layout": "inline",
+      "components": [
+        {
+          "type": "view",
+          "layout": "border",
+          "components": [
+            {
+              "type": "label",
+              "text": "选择时区",
+              "font": {"size": 16, "weight": "bold"},
+              "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal"},
+              "id": "zoneTitle"
+            },
+            {
+              "type": "button",
+              "text": "",
+              "events": [{"triggers": "actioned", "action": {"type": "json", "src": {"remove": {"ids": "zoneLayer"}}}}],
+              "tooltip": "关闭",
+              "image": {"type": "symbol", "src": "xmark.circle.fill"},
+              "bordered": false,
+              "constraints": {"region": "right", "size": {"width": 26}}
+            }
+          ],
+          "constraints": {"size": {"height": 26}}
+        },
+        {
+          "type": "textfield",
+          "id": "search",
+          "placeholder": "搜索时区、城市或 UTC 偏移",
+          "events": [
+            {"triggers": "changed", "action": {"type": "function", "src": "zones", "args": "filterdata"}},
+            {
+              "triggers": "actioned",
+              "action": {
+                "type": "script",
+                "src": "panel.py",
+                "args": [
+                  "choose",
+                  "{var:zoneKind}",
+                  "{value:zones.selected.zone}",
+                  "{value:stamp.text}",
+                  "{value:date.text}",
+                  "{var:targetZone}",
+                  "{var:sourceZone}"
+                ]
+              }
+            }
+          ],
+          "tooltip": "例如 New York、+8、+05:30。用 ↑ ↓ 选择，按回车使用。",
+          "textinsets": {"horizontal": 9, "vertical": 5},
+          "constraints": {"size": {"height": 28}}
+        },
+        {
+          "type": "dataview",
+          "id": "zones",
+          "placeholder": "没有匹配的时区",
+          "constraints": {"size": {"height": 192}},
+          "cell": {
+            "height": 32,
+            "root": {
+              "type": "view",
+              "layout": "border",
+              "components": [
+                {
+                  "type": "label",
+                  "text": "",
+                  "id": "name",
+                  "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal", "insets": {"left": 4}}
+                },
+                {
+                  "type": "label",
+                  "text": "",
+                  "id": "offset",
+                  "font": {"size": 12, "monospaced": true},
+                  "textalign": "right",
+                  "constraints": {
+                    "region": "right",
+                    "size": {"width": 90},
+                    "position": "centre",
+                    "stretch": "horizontal",
+                    "insets": {"right": 4}
+                  }
+                }
+              ],
+              "id": "zoneRow",
+              "cornerradius": 6,
+              "padding": 6
+            },
+            "init": {"zoneRow.background": null},
+            "selected": {"zoneRow.background": "#3388EE30"}
+          },
+          "events": [
+            {
+              "triggers": ["clicked", "actioned"],
+              "action": {
+                "type": "script",
+                "src": "panel.py",
+                "args": [
+                  "choose",
+                  "{var:zoneKind}",
+                  "{value:zones.selected.zone}",
+                  "{value:stamp.text}",
+                  "{value:date.text}",
+                  "{var:targetZone}",
+                  "{var:sourceZone}"
+                ]
+              }
+            }
+          ],
+          "behaviour": {"selection": {"hover": true}}
+        }
+      ],
+      "direction": "vertical",
+      "spacing": 10,
+      "padding": 16,
+      "background": "windowBackgroundColor",
+      "cornerradius": 14,
+      "border": {"width": 1, "colour": "#88888860"},
+      "constraints": {"position": "centre", "size": {"width": 470, "height": 298}},
+      "vetomovablebybackground": true,
+      "events": [{"triggers": "mousedown", "action": {"type": "json", "src": {}}}]
+    }
+  ],
+  "id": "zoneLayer",
+  "background": "#00000038",
+  "shortcuts": [
+    {"shortcut": "⎋", "action": {"type": "json", "src": {"remove": {"ids": "zoneLayer"}}}},
+    {"shortcut": "↑", "action": {"type": "function", "src": "zones", "args": "selectprevious"}},
+    {"shortcut": "↓", "action": {"type": "function", "src": "zones", "args": "selectnext"}}
+  ]
+}

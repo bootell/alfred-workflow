@@ -1,0 +1,485 @@
+{
+  "bundleid": "com.bootell.alfred.time.ui",
+  "iconpath": "../icon.png",
+  "variablesconfig": {
+    "OUTPUT_TZS": {"src": "variable", "scriptenv": true},
+    "TIME_FORMAT": {"src": "variable", "scriptenv": true},
+    "TC_DATA": {"src": "variable", "scriptenv": true},
+    "TC_TARGET": {"src": "variable", "scriptenv": true},
+    "query": {"src": "args[0]", "default": ""},
+    "copyDateUntil": {"default": "0"},
+    "copyStampUntil": {"default": "0"},
+    "copyCurrentStampUntil": {"default": "0"},
+    "copyCurrentTimeUntil": {"default": "0"}
+  },
+  "pulse": {
+    "interval": 1,
+    "intervalmode": "regular",
+    "src": "panel.py",
+    "args": [
+      "tick",
+      "{var:copyDateUntil}",
+      "{var:copyStampUntil}",
+      "{var:copyCurrentStampUntil}",
+      "{var:copyCurrentTimeUntil}"
+    ]
+  },
+  "window": {
+    "title": "时间转换",
+    "size": {"width": 702, "height": 386},
+    "root": {
+      "type": "view",
+      "layout": "stack",
+      "components": [
+        {
+          "type": "view",
+          "layout": "inline",
+          "components": [
+            {
+              "type": "view",
+              "layout": "border",
+              "components": [
+                {
+                  "type": "label",
+                  "text": "实时时钟",
+                  "font": {"size": 18, "weight": "bold"},
+                  "constraints": {"region": "left", "position": "centre", "stretch": "horizontal"}
+                },
+                {
+                  "type": "label",
+                  "text": "",
+                  "id": "home",
+                  "font": {"size": 12},
+                  "opacity": 0.75,
+                  "textalign": "right",
+                  "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal"}
+                },
+                {
+                  "type": "button",
+                  "text": "设置…",
+                  "events": [{"triggers": "actioned", "action": {"type": "script", "src": "panel.py", "args": ["settings"]}}],
+                  "shortcut": "⌘,",
+                  "constraints": {"region": "right", "size": {"width": 70}},
+                  "bordershape": "roundedrectangle"
+                }
+              ],
+              "constraints": {"size": {"height": 28}},
+              "spacing": 8
+            },
+            {
+              "type": "view",
+              "layout": "border",
+              "components": [
+                {
+                  "type": "label",
+                  "text": "当前时间戳",
+                  "opacity": 0.78,
+                  "constraints": {"region": "left", "size": {"width": 90}, "position": "centre", "stretch": "horizontal"}
+                },
+                {
+                  "type": "label",
+                  "text": "",
+                  "id": "currentStamp",
+                  "font": {"monospaced": true, "size": 14},
+                  "selectable": true,
+                  "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal"}
+                },
+                {
+                  "type": "view",
+                  "layout": "inline",
+                  "direction": "horizontal",
+                  "spacing": 8,
+                  "constraints": {"region": "right", "size": {"width": 106}},
+                  "components": [
+                    {
+                      "type": "button",
+                      "id": "copyCurrentStamp",
+                      "text": "",
+                      "bordered": false,
+                      "image": {"type": "symbol", "src": "doc.on.doc"},
+                      "contenttintcolour": "systemBlueColor",
+                      "accessibility": {"label": "复制当前时间戳"},
+                      "constraints": {"size": {"width": 28}},
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "panel.py",
+                            "args": ["copyLive", "copyCurrentStamp", "{value:currentStamp.text}"]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "button",
+                      "text": "使用",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "panel.py",
+                            "args": ["use", "stamp", "{value:currentStamp.text}", "{var:targetZone}"]
+                          }
+                        }
+                      ],
+                      "constraints": {"size": {"width": 70}},
+                      "bordershape": "roundedrectangle",
+                      "id": "useStamp"
+                    }
+                  ]
+                }
+              ],
+              "constraints": {"size": {"height": 28}},
+              "spacing": 8
+            },
+            {
+              "type": "view",
+              "layout": "border",
+              "components": [
+                {
+                  "type": "label",
+                  "text": "当前时间",
+                  "opacity": 0.78,
+                  "constraints": {"region": "left", "size": {"width": 90}, "position": "centre", "stretch": "horizontal"}
+                },
+                {
+                  "type": "label",
+                  "text": "",
+                  "id": "currentTime",
+                  "font": {"monospaced": true, "size": 14},
+                  "selectable": true,
+                  "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal"}
+                },
+                {
+                  "type": "view",
+                  "layout": "inline",
+                  "direction": "horizontal",
+                  "spacing": 8,
+                  "constraints": {"region": "right", "size": {"width": 106}},
+                  "components": [
+                    {
+                      "type": "button",
+                      "id": "copyCurrentTime",
+                      "text": "",
+                      "bordered": false,
+                      "image": {"type": "symbol", "src": "doc.on.doc"},
+                      "contenttintcolour": "systemBlueColor",
+                      "accessibility": {"label": "复制当前时间"},
+                      "constraints": {"size": {"width": 28}},
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {"type": "script", "src": "panel.py", "args": ["copyLive", "copyCurrentTime", "{value:currentTime.text}"]}
+                        }
+                      ]
+                    },
+                    {
+                      "type": "button",
+                      "text": "使用",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "panel.py",
+                            "args": ["use", "date", "{value:currentStamp.text}", "{var:sourceZone}"]
+                          }
+                        }
+                      ],
+                      "constraints": {"size": {"width": 70}},
+                      "bordershape": "roundedrectangle",
+                      "id": "useDate"
+                    }
+                  ]
+                }
+              ],
+              "constraints": {"size": {"height": 28}},
+              "spacing": 8
+            },
+            {
+              "type": "view",
+              "layout": "stack",
+              "components": [],
+              "constraints": {"size": {"height": 1}},
+              "background": "#88888840"
+            },
+            {
+              "type": "view",
+              "layout": "inline",
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "components": [
+                    {
+                      "type": "label",
+                      "text": "时间戳",
+                      "constraints": {"region": "left", "size": {"width": 308}, "position": "centre", "stretch": "horizontal"}
+                    },
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "components": [
+                        {
+                          "type": "label",
+                          "text": "时间",
+                          "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal"}
+                        },
+                        {
+                          "type": "button",
+                          "text": "选择时区…",
+                          "events": [
+                            {
+                              "triggers": "actioned",
+                              "action": {"type": "script", "src": "panel.py", "args": ["zones", "target", "{var:targetZone}"]}
+                            }
+                          ],
+                          "id": "target",
+                          "font": {"size": 12},
+                          "tooltip": "搜索目标时区",
+                          "constraints": {"region": "right", "size": {"width": 258}},
+                          "bordershape": "roundedrectangle"
+                        }
+                      ],
+                      "constraints": {"region": "right", "size": {"width": 308}}
+                    }
+                  ],
+                  "constraints": {"size": {"height": 28}},
+                  "spacing": 8
+                },
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "components": [
+                    {
+                      "type": "textfield",
+                      "id": "stamp",
+                      "placeholder": "输入秒或毫秒时间戳",
+                      "font": {"monospaced": true, "size": 14},
+                      "textinsets": {"vertical": 8, "horizontal": 9},
+                      "events": [
+                        {
+                          "triggers": "changed",
+                          "action": {"type": "script", "src": "panel.py", "args": ["edit", "stamp", "{value:stamp.text}", "{var:targetZone}"]}
+                        },
+                        {
+                          "triggers": "actioned",
+                          "action": {"type": "script", "src": "panel.py", "args": ["copy", "stamp", "{value:stamp.text}", "{var:targetZone}"]}
+                        }
+                      ],
+                      "constraints": {"region": "left", "size": {"width": 308}}
+                    },
+                    {
+                      "type": "label",
+                      "text": "→",
+                      "textalign": "centre",
+                      "opacity": 0.7,
+                      "font": {"size": 18},
+                      "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal"}
+                    },
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "components": [
+                        {
+                          "type": "label",
+                          "text": "",
+                          "id": "dateResult",
+                          "selectable": true,
+                          "font": {"size": 14, "monospaced": true},
+                          "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal", "insets": {"left": 4}}
+                        },
+                        {
+                          "type": "button",
+                          "text": "",
+                          "events": [
+                            {
+                              "triggers": "actioned",
+                              "action": {"type": "script", "src": "panel.py", "args": ["copy", "stamp", "{value:stamp.text}", "{var:targetZone}"]}
+                            }
+                          ],
+                          "id": "copyDate",
+                          "bordered": false,
+                          "image": {"type": "symbol", "src": "doc.on.doc"},
+                          "tooltip": "复制结果",
+                          "enabled": false,
+                          "constraints": {"region": "right", "size": {"width": 28}},
+                          "contenttintcolour": "systemBlueColor"
+                        }
+                      ],
+                      "background": "#88888814",
+                      "border": {"width": 1, "colour": "#88888845"},
+                      "cornerradius": 8,
+                      "padding": 6,
+                      "spacing": 4,
+                      "constraints": {"region": "right", "size": {"width": 308}}
+                    }
+                  ],
+                  "constraints": {"size": {"height": 40}},
+                  "spacing": 8
+                }
+              ],
+              "direction": "vertical",
+              "spacing": 6
+            },
+            {
+              "type": "view",
+              "layout": "stack",
+              "components": [],
+              "constraints": {"size": {"height": 1}},
+              "background": "#88888840"
+            },
+            {
+              "type": "view",
+              "layout": "inline",
+              "components": [
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "components": [
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "components": [
+                        {
+                          "type": "label",
+                          "text": "时间",
+                          "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal"}
+                        },
+                        {
+                          "type": "view",
+                          "layout": "stack",
+                          "components": [
+                            {
+                              "type": "button",
+                              "text": "选择时区…",
+                              "events": [
+                                {
+                                  "triggers": "actioned",
+                                  "action": {"type": "script", "src": "panel.py", "args": ["zones", "source", "{var:sourceZone}"]}
+                                }
+                              ],
+                              "id": "source",
+                              "font": {"size": 12},
+                              "tooltip": "搜索输入时区",
+                              "bordershape": "roundedrectangle"
+                            },
+                            {
+                              "type": "label",
+                              "text": "",
+                              "id": "explicit",
+                              "hidden": true,
+                              "textalign": "right",
+                              "font": {"size": 12},
+                              "constraints": {"position": "centre", "stretch": "horizontal"}
+                            }
+                          ],
+                          "constraints": {"region": "right", "size": {"width": 258}}
+                        }
+                      ],
+                      "constraints": {"region": "left", "size": {"width": 308}}
+                    },
+                    {
+                      "type": "label",
+                      "text": "时间戳",
+                      "constraints": {"region": "right", "size": {"width": 308}, "position": "centre", "stretch": "horizontal"}
+                    }
+                  ],
+                  "constraints": {"size": {"height": 28}},
+                  "spacing": 8
+                },
+                {
+                  "type": "view",
+                  "layout": "border",
+                  "components": [
+                    {
+                      "type": "textfield",
+                      "id": "date",
+                      "placeholder": "输入日期和时间",
+                      "font": {"monospaced": true, "size": 14},
+                      "textinsets": {"vertical": 8, "horizontal": 9},
+                      "events": [
+                        {
+                          "triggers": "changed",
+                          "action": {"type": "script", "src": "panel.py", "args": ["edit", "date", "{value:date.text}", "{var:sourceZone}"]}
+                        },
+                        {
+                          "triggers": "actioned",
+                          "action": {"type": "script", "src": "panel.py", "args": ["copy", "date", "{value:date.text}", "{var:sourceZone}"]}
+                        }
+                      ],
+                      "constraints": {"region": "left", "size": {"width": 308}}
+                    },
+                    {
+                      "type": "label",
+                      "text": "→",
+                      "textalign": "centre",
+                      "opacity": 0.7,
+                      "font": {"size": 18},
+                      "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal"}
+                    },
+                    {
+                      "type": "view",
+                      "layout": "border",
+                      "components": [
+                        {
+                          "type": "label",
+                          "text": "",
+                          "id": "stampResult",
+                          "selectable": true,
+                          "font": {"size": 14, "monospaced": true},
+                          "constraints": {"region": "centre", "position": "centre", "stretch": "horizontal", "insets": {"left": 4}}
+                        },
+                        {
+                          "type": "button",
+                          "text": "",
+                          "events": [
+                            {
+                              "triggers": "actioned",
+                              "action": {"type": "script", "src": "panel.py", "args": ["copy", "date", "{value:date.text}", "{var:sourceZone}"]}
+                            }
+                          ],
+                          "id": "copyStamp",
+                          "bordered": false,
+                          "image": {"type": "symbol", "src": "doc.on.doc"},
+                          "tooltip": "复制结果",
+                          "enabled": false,
+                          "constraints": {"region": "right", "size": {"width": 28}},
+                          "contenttintcolour": "systemBlueColor"
+                        }
+                      ],
+                      "background": "#88888814",
+                      "border": {"width": 1, "colour": "#88888845"},
+                      "cornerradius": 8,
+                      "padding": 6,
+                      "spacing": 4,
+                      "constraints": {"region": "right", "size": {"width": 308}}
+                    }
+                  ],
+                  "constraints": {"size": {"height": 40}},
+                  "spacing": 8
+                }
+              ],
+              "direction": "vertical",
+              "spacing": 6
+            }
+          ],
+          "direction": "vertical",
+          "spacing": 14,
+          "padding": 18
+        }
+      ],
+      "id": "root",
+      "events": [
+        {"triggers": "preload", "action": {"type": "script", "src": "panel.py", "args": ["start", "{var:query}"]}}
+      ]
+    },
+    "resizeable": false,
+    "fullscreenable": false,
+    "minimisable": true,
+    "movablebybackground": true,
+    "padding": 0
+  }
+}
