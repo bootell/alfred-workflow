@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.bootell.alfred.flash-clock</string>
+	<key>category</key>
+	<string>Tools</string>
+	<key>connections</key>
+	<dict>
+		<key>A5CC5B62-EF67-4F1B-A4F2-C209FC07F1E8</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>142AAE52-1749-4A0C-95F7-25B3971AB68F</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>bootell</string>
+	<key>description</key>
+	<string>可置顶的毫秒时钟，支持本机、北京、淘宝和京东时间，联网时每分钟自动校时。</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Flash Clock</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>2</integer>
+				<key>keyword</key>
+				<string>{var:KEYWORD}</string>
+				<key>subtext</key>
+				<string>打开毫秒时钟 · 本机、北京时间、淘宝、京东</string>
+				<key>text</key>
+				<string>悬浮时钟</string>
+				<key>withspace</key>
+				<false/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>A5CC5B62-EF67-4F1B-A4F2-C209FC07F1E8</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>/usr/bin/open -g "$PWD/Flash Clock.app"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>5</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>142AAE52-1749-4A0C-95F7-25B3971AB68F</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string># 悬浮时钟 · Flash Clock
+
+在 Alfred 输入 `clock`，回车打开时钟。需要 macOS 14 或更高版本，支持 Apple 芯片和 Intel Mac。
+
+- 点左上角切换时间源。首次打开使用本机时间，随后记住上次的选择。
+- 点右上角的太阳或月亮切换浅色和深色，下次打开沿用上次的主题。两种主题的背景均为 15% 透明。
+- 拖动数字移动窗口，拖动边角等比例缩放。重新打开时恢复大小和位置。
+- 默认置顶。点图钉切换，实心表示置顶，空心表示取消置顶。点 × 退出。
+- 时间显示到毫秒，屏幕约每秒刷新 60 次。网络源按北京时间（UTC+8）显示，本机时间跟随 Mac 时区。
+- 网络源在打开、切换和唤醒时校时，每次结束 60 秒后自动重试或更新。点击双向箭头或旁边的毫秒数可手动校时。首次校时失败时，点「未同步」即可重试。
+- 首次校时成功后，校时期间和断网时数字都会继续走，双向箭头旁保留上次成功的往返耗时。校时失败时圆点变橙，距上次成功满两分钟后变红，恢复同步后变绿。红点表示当前时间可能已有偏差。只有当前时间源还没有成功校准时才显示横线。
+
+## 时间源与精度
+
+- 本机时间直接读取系统时钟，不联网。
+- 北京时间通过 NTP 请求中国计量科学研究院的 ntp1.nim.ac.cn、ntp2.nim.ac.cn 和阿里云的 ntp.aliyun.com，利用收发时间扣除服务器处理耗时。
+- 淘宝时间读取 h5api.m.taobao.com 的毫秒时间戳。
+- 京东时间从 api.m.jd.com 网关响应头中的请求标识估算，并核对响应日期。该字段可能变化，不能代表订单系统的精确时间。
+- 淘宝和京东使用 HTTPS，复用连接、拒绝缓存样本，按请求往返中点估算时间。各网络源要求至少两次有效读数相互印证，优先使用低延迟样本。
+
+双向箭头旁的毫秒数表示所选样本的网络往返耗时，不能用来判断时钟误差。上下行延迟不同、服务器差异、显示刷新等都会影响实际精度。校时只影响本窗口，不会修改 Mac 系统时间。无需登录，不读取浏览器 Cookie，不自动下单。
+</string>
+	<key>uidata</key>
+	<dict>
+		<key>142AAE52-1749-4A0C-95F7-25B3971AB68F</key>
+		<dict>
+			<key>xpos</key>
+			<integer>400</integer>
+			<key>ypos</key>
+			<integer>100</integer>
+		</dict>
+		<key>A5CC5B62-EF67-4F1B-A4F2-C209FC07F1E8</key>
+		<dict>
+			<key>xpos</key>
+			<integer>150</integer>
+			<key>ypos</key>
+			<integer>100</integer>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>clock</string>
+				<key>placeholder</key>
+				<string>clock</string>
+				<key>required</key>
+				<false/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>输入关键词，按回车打开悬浮时钟。</string>
+			<key>label</key>
+			<string>关键词</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>KEYWORD</string>
+		</dict>
+	</array>
+	<key>variablesdontexport</key>
+	<array/>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string></string>
+</dict>
+</plist>

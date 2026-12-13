@@ -40,6 +40,14 @@ time 2023-11-15 06:13:20
 time 20231115061320
 ```
 
+### Flash Clock
+
+在 Alfred 输入 `clock`，选择「悬浮时钟」。窗口默认置顶，拖动数字移动，拖动边角等比缩放，点太阳或月亮切换主题。点左上角切换本机、北京、淘宝或京东时间，网络时间源每分钟自动校时。
+
+- [安装包](flash-clock/flash-clock.alfredworkflow) · [校时原理与使用说明](flash-clock/workflow/README.md)
+- 显示到毫秒，联网时定期采样并补偿往返延迟，不修改系统时间。京东网关提供的估算值可能与订单系统有差异。
+- 需要 macOS 14 或更高版本。安装包内含 Swift 原生应用，运行时无需安装开发工具。
+
 ### IP Lookup
 
 Look up IP geolocation for IP addresses, domains, or the current public IP.
@@ -113,6 +121,7 @@ The packaged workflow files are included in this repository:
 
 - `json-formater/json-formater.alfredworkflow`
 - `time-converter/time.alfredworkflow`
+- `flash-clock/flash-clock.alfredworkflow`
 - `ip-lookup/ip-lookup.alfredworkflow`
 - `youdao-dictionary/youdao-dictionary.alfredworkflow`
 - `terminal-finder/terminal-finder.alfredworkflow`
@@ -121,9 +130,8 @@ The packaged workflow files are included in this repository:
 
 - macOS
 - Alfred with workflow support
-- Python 3 available at `/usr/bin/python3`
-
-The workflows use only Python standard library modules.
+- Python-based workflows use the standard library at `/usr/bin/python3`.
+- Flash Clock ships a macOS 14+ universal app built with Swift and AppKit.
 
 ## Recommended Workflows
 
@@ -138,10 +146,13 @@ Run the tests from the repository root:
 ```sh
 python3 -m unittest discover -s json-formater/tests
 python3 -m unittest discover -s time-converter/tests
+python3 -m unittest discover -s flash-clock/tests
 python3 -m unittest discover -s ip-lookup/tests
 python3 -m unittest discover -s youdao-dictionary/tests
 python3 -m unittest discover -s terminal-finder/tests
 ```
+
+Rebuild Flash Clock with `python3 flash-clock/build.py` on a Mac with Xcode Command Line Tools.
 
 Project layout:
 
@@ -155,6 +166,12 @@ time-converter/
   workflow/          Time Converter source files
   tests/             Time Converter tests
   time.alfredworkflow
+
+flash-clock/
+  workflow/          Swift source and Alfred configuration
+  tests/             Offline tests and optional network probe
+  build.py           Universal app and package builder
+  flash-clock.alfredworkflow
 
 ip-lookup/
   workflow/          IP Lookup source files
